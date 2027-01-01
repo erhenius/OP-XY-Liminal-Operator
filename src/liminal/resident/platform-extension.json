@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "lo_delivery",
+  "profile": "opxy-1.2.1",
+  "sdk": {
+    "version": "2.0.0",
+    "commit": "c7c1f64c4cfa2803d5a7877c591c8a400192d60b"
+  },
+  "status": "prototype",
+  "headers": "include",
+  "units": [{"source": "Delivery.cpp", "role": "sequencer"}],
+  "patches": [{
+    "file": "adapter.diff",
+    "baseline": {
+      "sdk/platform/opxy-1.2.1/extension/ExtensionStock.cpp": "3ff011852809009f3d023d799fe4e6ee56d4d74c1edfdd82c7822f65a019d923"
+    }
+  }]
+}
