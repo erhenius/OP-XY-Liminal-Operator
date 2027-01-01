@@ -1,0 +1,35 @@
+name: Source kit
+on:
+  push:
+    branches: [main, 'release/rc4b', 'sdk/0.9.7']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify the source kit from a fresh extraction
+        run: python -IB tools/package.py Liminal-Operator-RC4b.zip
+      - name: Check host combinations without firmware
+        env:
+          ASAN_OPTIONS: detect_leaks=0
+        run: |
+          python -IB build.py --check
+          git init -q "$RUNNER_TEMP/sdk"
+          git -C "$RUNNER_TEMP/sdk" fetch -q --no-tags --depth=1 https://github.com/etcetc000/open-xy.git $(python -c 'import build;print(build.PIN)')
+          git -C "$RUNNER_TEMP/sdk" checkout -q --detach FETCH_HEAD
+          python -IBu src/liminal/target/test.py --sdk "$RUNNER_TEMP/sdk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: Liminal-Operator-RC4b.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
