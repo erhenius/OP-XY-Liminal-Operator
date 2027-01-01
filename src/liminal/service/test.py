@@ -17,7 +17,7 @@ sys.path.insert(0,str(HERE.parent))
 import companion
 from profiles import BASE, assemble, check_sources
 
-PIN = 'c7c1f64c4cfa2803d5a7877c591c8a400192d60b'
+PIN = 'e0a8538f386a5bcb6ecff92a0722e5bdf773e329'
 TARGET = 'sdk/platform/opxy-1.2.1/track/TrackControlProject.cpp'
 CONTROL = 'open-xy.control'
 OLD, NEW = 'morphcapture', 'liminalnotes'
