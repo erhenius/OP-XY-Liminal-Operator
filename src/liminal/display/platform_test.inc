@@ -88,7 +88,7 @@ plat::Address opxy::platform::host_stock_address(plat::Address a) {
 }
 int sdk_register_screen(const plat::Record* r,const plat::Screen* screen){
     const u32 page=plat::Address(r->page);
-    assert(page!=228 && page>=82 && page<=255);
+    assert(page!=228 && page>=82 && page<=254);
     ++attempts;
     if(scenario==1 || attempts==1)return 0;
     if(scenario==4){view::object.base.loader=&doc;return 0;}
@@ -123,7 +123,7 @@ int main(int argc,char** argv){
     view::methods.frame(&view::object,0);
     assert(paints==1 && words==48);
     assert(traces==(!LO_HOCKET && (LO_MIC || LO_PRINT) ? 2 : 0));
-    assert(plat::liminalPage(42)==slot && loads==1);
+    assert(plat::liminalPage(plat::kFirstModPage+700)==slot && loads==1);
     if (scenario==5) isReady=false;
     else if(scenario==6) view::object.base.svg=&other;
     else flight=1;

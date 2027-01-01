@@ -5,7 +5,7 @@ from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
 ORDER='sdk/platform/opxy-1.2.1/display/ScreenOrder.hpp'
-DIGEST='f06a76c295632b27bf8bb7ddcebfe9fa91e0e61b453cbe685c36d263e80a50bd'
+DIGEST='a554c408d893d99c748967e9549817e351b71e825075497a37af2780e96b999d'
 
 
 def order_patch(sdk,root,once):
@@ -15,10 +15,13 @@ def order_patch(sdk,root,once):
     source=data.decode()
     code=once(source,'namespace opxy { namespace platform {',
               'namespace opxy { namespace platform {\nu32 liminalPage(u32 selected);')
-    code=once(code,'            from = valid &&', '''            const u32 request = liminalPage(selected);
-            const bool panel = request > 1 && request < Slots && selected && selected < Slots && request != selected;
+    code=once(code,'            from = selected < Slots && valid &&', '''            const bool dynamic = selected >= kFirstModPage;
+            const bool registered = dynamic && owned(selected) == 1;
+            const u32 request = liminalPage(dynamic && !registered ? 0 : selected);
+            const bool panel = request > 1 && request < Slots - 1 && selected && (selected < Slots - 1 || registered) && request != selected;
             if (panel) substitute = request;
-            from = (valid || panel) &&''')
+            from = ((valid && selected < Slots - 1) || panel) &&''')
+    code=once(code,'if (owned(selected) == 1)', 'if (dynamic ? registered : owned(selected) == 1)')
     code=once(code,'if (valid && !from)', 'if (valid && (!from || panel))')
     code=once(code,'                } else {\n                    const u32 own',
               '                } else if (!from) {\n                    const u32 own')
@@ -35,7 +38,7 @@ def order_patch(sdk,root,once):
 def platform(root):
     from tooling.loadable.loader_source import reserved_numbers
     skip=set(reserved_numbers()['page'])|{228}
-    slots=','.join(str(x) for x in range(255,81,-1) if x not in skip)
+    slots=','.join(str(x) for x in range(254,81,-1) if x not in skip)
     # SDK platform units do not import private machine include paths.
     header=(root/'SharedPage.hpp').read_text().replace('#include "Selection.hpp"',
             (root/'Selection.hpp').read_text()).replace('#pragma once','')

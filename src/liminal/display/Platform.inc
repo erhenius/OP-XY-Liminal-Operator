@@ -116,7 +116,7 @@ bool available() {
 u32 select(u32 selected) {
     show=false;
     u32 t{},m{};
-    const bool ok=selected && selected<256 && focus(t,m) && available() && selected!=slot;
+    const bool ok=selected && (selected<255 || selected>=opxy::platform::kFirstModPage) && focus(t,m) && available() && selected!=slot;
     show=presenters.present(ok?&canvas:nullptr,focus) && ok && canvas.showing(t);
     return show?slot:0;
 }

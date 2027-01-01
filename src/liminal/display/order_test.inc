@@ -10,7 +10,7 @@ int main() {
     sample_page=2;
     sample_screen_page=212;
     player=159;
-    for (u32 slot:{82u,147u,254u,255u}) for (u32 selected=1;selected<kSlots;++selected) {
+    for (u32 slot:{82u,147u,253u,254u}) for (u32 selected=1;selected<kPainted;++selected) {
         if (selected==slot) continue;
         owned_page=selected>81?selected:0;
         for (u32 claim:{slot,0u}) {
@@ -27,7 +27,7 @@ int main() {
                 ++total;
                 c.slot+=4;
             } while (sdk_screen_next(&c,selected));
-            require(total==kSlots-bool(replacement) && seen[selected]==!replacement);
+            require(!seen[kPainted] && total==kPainted-bool(replacement) && seen[selected]==!replacement);
             require(refreshes==1 && requests==1 && published==1 && substitutions==1);
             require(shown==(replacement?replacement:selected==2?sample_screen_page:selected));
             require(sdk_screen_sample_page()==(selected==2 && !claim?sample_screen_page:0));
@@ -35,6 +35,24 @@ int main() {
             else require(!sdk_screen_activation(slot,0) || (selected==2 && slot==sample_screen_page));
         }
     }
+    // The logical source can exceed 65535. Only the loader may use the last slot.
+    owned_page=kMod;
+    for (u32 front:{0u,254u,82u,0u}) {
+        requested=front;
+        u32 order[kSlots+1]{}, count=0, seen[kSlots]{};
+        opxy::platform::ScreenCursor c{};
+        do {
+            const u32 slot=c.slot/4;
+            require(slot<kSlots && ++seen[slot]==1 && count<kSlots);
+            order[count++]=c.page;
+            if (c.page==kMod) require(slot==(front?front:kPainted));
+            c.slot+=4;
+        } while (sdk_screen_next(&c,kMod));
+        require(order[1]==kMod && count==kSlots-bool(front));
+        require(seen[kPainted]==!front && shown==(front?front:kMod));
+    }
+    requested=0;
+    std::puts("PASS loaded machine to panel and back without reusing the loader slot");
 #ifdef OPXY_INSTRUMENT_SCREEN
     // Morph, Hocket above Morph, Morph again, then hand back to stock.
     owned_page=228;
