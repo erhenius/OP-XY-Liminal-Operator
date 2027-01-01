@@ -4,7 +4,7 @@
   "profile": "opxy-1.2.1",
   "sdk": {
     "version": "2.0.0",
-    "commit": "c7c1f64c4cfa2803d5a7877c591c8a400192d60b"
+    "commit": "e0a8538f386a5bcb6ecff92a0722e5bdf773e329"
   },
   "status": "prototype",
   "units": [
