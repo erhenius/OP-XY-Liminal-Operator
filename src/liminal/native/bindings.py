@@ -26,8 +26,12 @@ def reviewed_contract(sdk):
                     and any(isinstance(t,ast.Name) and t.id==field for t in node.targets)]
             require(len(values)==1,'Expected one RC3 declaration for '+field)
             return values[0]
-        require(literal('liminal_loader','PROFILE')==pipeline.reviewed_profile_sha256(),
-                'Firmware profile differs from RC3')
+        require(literal('liminal_loader','PROFILE')=='9988615227bf3b6e10d58a0b2b03478018e70e97679d0088999e4ea9b602a794',
+                'Unexpected RC3 source profile')
+        # 0.9.7 replaces sdk_loader_page with the dynamic shape loader. Neither
+        # its shapes nor the reserved last page belong to a resident panel.
+        require(pipeline.reviewed_profile_sha256()=='efc8bafab7a4a9e17b017ef27b42b2a5f4e34512b99a78ae48e2495dc82be74c',
+                'Unexpected 0.9.7 target profile')
         for field,name in [('MAP','opxy-1.2.1-full-memory.json'),('TOOLS','toolchains.json')]:
             digest=hashlib.sha256((sdk/'profiles'/name).read_bytes()).hexdigest()
             require(literal('liminal_loader',field)==digest,'Review '+field+' for this base')

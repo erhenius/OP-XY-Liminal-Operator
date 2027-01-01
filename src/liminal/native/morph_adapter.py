@@ -10,9 +10,9 @@ from profiles import BASE,SRC,check_sources
 from bindings import require
 
 HERE=Path(__file__).resolve().parent
-EXT='a4227426d085a9d88d0c004b7fdab0f6d01af0332a9a3a5b61bb1954b35f7849'
-TRACK='22aed52328954e3314f1ae20c66cd166215499477d8b63d13d5a03e8de155094'
-ORDER='5b4de6b7834dd08da2cb9fe7b74ad9afa1ceeaadf0728e14876f5b733d3ffe57'
+EXT='bf972c97e5061e0a699a7dcf7d35304f985f7d9ad97b7347eb001476259d3bd8'
+TRACK='78850a340949ec08e91a67c958023f12d20fdc9ba577c3d37353c8f6e0ae18d9'
+ORDER='b6fb6667a5fc19bb90f09c42d6d6f3d804a836d0e33df140265ab2db7cac7e3a'
 PROJECT='f5b6bd334290d608adb76ba780156176e4bd962c63ba8ad6f231f95b481fc0d6'
 
 
@@ -119,8 +119,8 @@ def order_patch(sdk,root,once):
     source=(sdk/file).read_text()
     updated=once(source,'namespace opxy { namespace platform {',
               'namespace opxy { namespace platform {\nu32 liminalPage(u32 selected);')
-    updated=once(updated,'            const bool replaceable =', '''            const u32 request = liminalPage(selected);
-            if (request>1 && request<Slots && selected && selected<Slots && selected!=request) {
+    updated=once(updated,'            const bool replaceable =', '''            const u32 request = liminalPage(dynamic && !registered ? 0 : selected);
+            if (request>1 && request<Slots-1 && selected && (selected<Slots-1 || registered) && selected!=request) {
                 substitute=request;
                 instrument=true;
             }

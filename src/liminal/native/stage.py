@@ -15,10 +15,10 @@ from bindings import require
 import print_adapter
 import mic_adapter
 import morph_adapter
-PIN='c7c1f64c4cfa2803d5a7877c591c8a400192d60b'
+PIN='e0a8538f386a5bcb6ecff92a0722e5bdf773e329'
 ADAPTER='sdk/platform/opxy-1.2.1/extension/ExtensionStock.cpp'
 PROJECT='sdk/platform/opxy-1.2.1/track/TrackControlProject.cpp'
-HASH='3ff011852809009f3d023d799fe4e6ee56d4d74c1edfdd82c7822f65a019d923'
+HASH='c39ede0fca39554e4b233d8eb5eef638167a55d7a4aaf081e9382503086df77a'
 
 
 def once(s,old,new):
@@ -73,7 +73,7 @@ def adapter(sdk,audio_source=None,chosen=(),morph=False):
 
 
 TRACK='sdk/platform/opxy-1.2.1/track/TrackControl.cpp'
-TRACK_HASH='b01217eeb322e13bd49aa291b151bbba35197ebba05345997e2ca6ca1f9d1ee2'
+TRACK_HASH='cad1315d702fa7d7108780d97d901c6e5f70deacc1bfee97c7ad724328e08329'
 
 
 PLAYER='sdk/platform/opxy-1.2.1/player/Players.cpp'
