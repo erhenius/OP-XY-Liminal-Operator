@@ -14,7 +14,7 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent))
 from profiles import assemble,check_sources,LOCK
 
-PIN='c7c1f64c4cfa2803d5a7877c591c8a400192d60b'
+PIN='e0a8538f386a5bcb6ecff92a0722e5bdf773e329'
 
 
 def run(sdk,sanitize,export):
