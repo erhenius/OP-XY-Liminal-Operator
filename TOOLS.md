@@ -1,8 +1,8 @@
-# RC4b controls and source map
+# 0.9.7 development controls and source map
 
 [Build the tools](README.md) · [Illustrated R31 reference](https://github.com/erhenius/OP-XY-MORPH/blob/cb3e950ef1498e872d292e530a617bfb2504b39b/docs/QUICK_REFERENCE.md)
 
-The illustrated reference shows the original controls. Its installation instructions describe the earlier combined controller. The table below describes the RC4b split.
+The illustrated reference shows the original controls. Its installation instructions describe the earlier combined controller. The table below describes the build-time selection introduced with RC4b.
 
 | Tool | How to use it | Implementation |
 |---|---|---|

@@ -1,4 +1,4 @@
-"""Liminal Operator RC4b. Local build only. Never opens an instrument."""
+"""Liminal Operator 0.9.7-dev. Local build only. Never opens an instrument."""
 import argparse
 import importlib.util
 import shutil
@@ -15,11 +15,11 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent
 NOTES = ROOT / "src/liminal"
-PIN = "c7c1f64c4cfa2803d5a7877c591c8a400192d60b"
-VERSION = "0.9.3"
+PIN = "e0a8538f386a5bcb6ecff92a0722e5bdf773e329"
+VERSION = "0.9.7"
 MORPH_PIN = "cb3e950ef1498e872d292e530a617bfb2504b39b"
 MORPH_TREE = "a106ea59615176ac9319b255a85be9147375dc61"
-TESTED = "577ab104cb6ecda16323ffe43c814d95fc2e2a277764fd4c67c19ad82e6ca50e"
+MIGRATION_REFERENCE = "3d9d6aca7972a776dcdc318a63337b87b1769adfe20cc8138749d360e8efa566"
 TOOLS = ("hocket", "printplayer", "mictriggers", "morph")
 STOCK_ID = "60358afdaa9b58ed40411602f6d5d4e1e3e02553ff2da7e25038e71dd002b52f"
 RC3_ID = "5bd39c34f134d9c12d3b1582cae594c0260bd0abc9760e22a2975dc94c3af8f6"
@@ -112,8 +112,8 @@ def verify_content(files):
             check(sha(files[path]) == ART[path],"Unexpected artwork " + path)
     image = files["os.ldr"]
     check(0 < len(image) <= 8 * 1024**2 and sha(image) not in (RC3_ID, STOCK_ID), "Invalid image")
-    if SELECTED == TOOLS and TESTED:
-        check(sha(image)==TESTED,"Output differs from the hardware-tested RC4b image")
+    if SELECTED == TOOLS:
+        check(sha(image)==MIGRATION_REFERENCE,"Output differs from the verified Linux 0.9.7 migration build")
 
 
 def compile_once(sdk, plan, work, compiler, stock, label):
@@ -240,7 +240,8 @@ def candidate(sdk_source, stock_path, compiler, workdir, out):
         license_text = (sdk / "sdk/platform/blackfin/runtime.LICENSE").read_bytes()
         os.chdir(ROOT)
 
-    stats.update(release="RC4b", matches_hardware_image=stats["os_sha256"]==TESTED,
+    stats.update(release="0.9.7-dev", matches_hardware_image=False,
+                 matches_linux_build=stats["os_sha256"]==MIGRATION_REFERENCE,
                  rebuilds=2,rc3_os_sha256=RC3_ID,stock_sha256=STOCK_ID,layout=layout)
     pack(files,stats,license_text)
     readback()
@@ -253,16 +254,16 @@ def candidate(sdk_source, stock_path, compiler, workdir, out):
     print("Verified local package",dest)
 
 
-GUIDE="""Liminal Operator · RC4b · Open-XY 0.9.3 · OP-XY OS 1.2.1
+GUIDE="""Liminal Operator · 0.9.7-dev · Open-XY 0.9.7 · OP-XY OS 1.2.1
 Read the installation guide before copying files. Preserve your current OS, content,
 projects and their companions. File transfer alone does not install firmware.
 Use only the files for your selected configuration. The receipt lists all hashes.
-The full four-tool image was hardware-tested. Subsets require a separate hardware test.
+Host and Blackfin validation only. No configuration has passed on hardware on 0.9.7.
 This package contains locally reconstructed firmware. Keep it private.
 """
 
 def archive_path(stats):
-    return TEMP / "release" / ("Liminal-Operator-RC4b-" + stats["os_sha256"][:12] + ".zip")
+    return TEMP / "release" / ("Liminal-Operator-0.9.7-dev-" + stats["os_sha256"][:12] + ".zip")
 
 
 def pack(files, stats, license_text):
@@ -325,7 +326,7 @@ def main():
     if args.stock_os:
         check(args.stock_os.is_file() and args.stock_os.stat().st_size==2373336 and
               sha(args.stock_os.read_bytes())==STOCK_ID,"Use your original OP-XY OS 1.2.1")
-    print("Liminal Operator RC4b | Open-XY",VERSION,"|",", ".join(SELECTED),flush=True)
+    print("Liminal Operator 0.9.7-dev | Open-XY",VERSION,"|",", ".join(SELECTED),flush=True)
     os.environ["GIT_TERMINAL_PROMPT"]="0"
     os.environ["GIT_CONFIG_COUNT"]="1"
     os.environ["GIT_CONFIG_KEY_0"]="core.autocrlf"

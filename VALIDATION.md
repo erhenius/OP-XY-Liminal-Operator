@@ -1,21 +1,23 @@
-# RC4b validation
+# 0.9.7 development checks
 
-| Component | Fixed reference |
+| Item | Result |
 |---|---|
-| Open-XY | 0.9.3 beta · SDK 2 · [c7c1f64c4cfa2803d5a7877c591c8a400192d60b](https://github.com/etcetc000/open-xy/commit/c7c1f64c4cfa2803d5a7877c591c8a400192d60b) |
-| Controller inputs | [Morph cb3e950ef1498e872d292e530a617bfb2504b39b](https://github.com/erhenius/OP-XY-MORPH/tree/cb3e950ef1498e872d292e530a617bfb2504b39b/sdk2) |
-| Stock OP-XY 1.2.1 | 2,373,336 bytes · `60358afdaa9b58ed40411602f6d5d4e1e3e02553ff2da7e25038e71dd002b52f` |
-| Full RC4b OS | 3,397,196 bytes · `577ab104cb6ecda16323ffe43c814d95fc2e2a277764fd4c67c19ad82e6ca50e` |
-| Loader | ABI 1.8 · 288 exports · full memory |
-| Blackfin module | 1,023,828 bytes · BSS 887,864 bytes |
-| Resident assignments | Morph 68 / 228 on AUX 4, FM2OP 34 / 82, Macroosc 26 / 83, Ringmod 1 / 21, Timestretch 35 / 7 |
+| SDK source | [e0a8538f386a5bcb6ecff92a0722e5bdf773e329](https://github.com/etcetc000/open-xy/commit/e0a8538f386a5bcb6ecff92a0722e5bdf773e329) |
+| Controller reference | [Morph cb3e950e](https://github.com/erhenius/OP-XY-MORPH/tree/cb3e950ef1498e872d292e530a617bfb2504b39b/sdk2) |
+| Full build | Two independent Blackfin builds on Linux produced 3,424,600 bytes each |
+| OS SHA-256 | `3d9d6aca7972a776dcdc318a63337b87b1769adfe20cc8138749d360e8efa566` |
+| Loader | ABI 1.8, 288 exports. Slot 255 belongs to the loader |
+| Host coverage | Shared base alone and all 15 nonempty tool combinations |
+| Hardware | Pending. The [RC4b test record](https://github.com/erhenius/OP-XY-Liminal-Operator/blob/rc4b/VALIDATION.md) applies to 0.9.3 only |
 
-**Hardware.** The owner reported a pass on the full RC4b configuration on an OP-XY after testing Mic Triggers, Print Player, Hocket and Morph. This was an upgrade. Separate tool subsets, fresh installations, other machine layouts and later SDK revisions have separate validation requirements.
+The compositor fixture selects a loaded page above 65535, substitutes two different resident pages in turn and returns to the loaded page. The controller fixture checks registered and absent machines. The suite also covers active-track taps, note ownership and release, tempo audition, microphone input, persistence and printed patterns.
 
-**Reference build.** Two independent Linux Blackfin compilations produced the same OS. Every full build must reproduce the OS hash above. A custom build compares two compilations and records its own hash. The receipt identifies whether it matches the hardware image.
+## Before promotion
 
-**Host.** All 16 combinations linked against a single resident delivery provider. Tests cover callback ownership, the M4 short tap and stock hold, mic routing, release handling, printed pattern protection, project recall and display handback.
+1. Test a loaded instrument and a stock sampler. Switch M1–M3 HUD pages, keep an inactive filter off and return to the original page. Check rapid sweeps while playing.
+2. On M4, tap the active instrument. Turn the knobs and test sequenced Hocket, track-player input and Spray on the destination.
+3. Audition Print Player at two tempos while stopped and during playback. Print and undo in a project copy.
+4. Open Shift + Tempo without AUX 5 monitoring. Check Hum Hold, pitch changes, clap release, M2 follow and fixed destinations.
+5. Save and reopen a project copy. Confirm distinct Morph A, B and S and correct protection on printed patterns. Recheck after power cycling.
 
-**Emulator.** On the timed board, the microphone service acknowledged 2,200 blocks. The Print cursor moved at 107.9 pixels/s stopped and 108.3 pixels/s playing at 120 BPM. K2 responded in 70 and 65 guest ms. The active instrument button on M4 opened Hocket. These observations measure the simulated controls and display. They are separate from physical audio results.
-
-**Catalog.** This image has profiling off. It supplies no catalog CPU figures. The standard SDK needs to adopt the relevant services before published catalog builds can use these tools.
+A separate profiling run is required for catalog CPU evidence on the final controller revision.
