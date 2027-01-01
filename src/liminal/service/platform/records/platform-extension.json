@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "project_records",
+  "profile": "opxy-1.2.1",
+  "sdk": {
+    "version": "2.0.0",
+    "commit": "c7c1f64c4cfa2803d5a7877c591c8a400192d60b"
+  },
+  "status": "prototype",
+  "units": [
+    {
+      "source": "Records.cpp",
+      "role": "gui"
+    }
+  ],
+  "patches": [
+    {
+      "file": "records.diff",
+      "baseline": {
+        "sdk/platform/opxy-1.2.1/track/TrackControlProject.cpp": "de0ce4d499324e33696bcb47767c16f3618fc5a99bab0199632203089bc3fd4c"
+      }
+    }
+  ]
+}

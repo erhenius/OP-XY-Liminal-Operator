@@ -1,0 +1,147 @@
+--- a/sdk/platform/opxy-1.2.1/track/TrackControlProject.cpp
++++ b/sdk/platform/opxy-1.2.1/track/TrackControlProject.cpp
+@@ -37,0 +38,11 @@
++
++// Experimental storage owner, serialized with project load and save.
++namespace project_records {
++void leave();
++const char* key(bool previous);
++opxy::u32 capacity();
++bool enter(const opxy::u8*, opxy::u32, bool, opxy::u32);
++void copied(opxy::u32);
++const char* active();
++bool save(opxy::u8*, opxy::u32, opxy::u32&);
++}
+@@ -472 +483 @@
+-bool kept_section(const Reader& r, const char* path, u32& at, u32& to) {
++bool kept_section(const Reader& r, const char* path, u32& at, u32& to, bool& absent) {
+@@ -480 +491,7 @@
+-    if (!r.member(root, root_end, "sections", a, b) || !r.member(a, b, "open-xy.control", c, d)) return false;
++    if (!r.member(root, root_end, "sections", a, b) || project_text[a] != '{') return false;
++    if (!r.member(a, b, "open-xy.control", c, d)) {
++        // Only a matching companion with a complete section list can establish absence.
++        absent = project_records::key(false) && kept_files::measure(path, found_bytes, found_crc) &&
++            found_bytes == bytes && found_crc == crc;
++        return false;
++    }
+@@ -501,0 +519,8 @@
++// A late machine cannot acquire either key in the middle of an owned project.
++// The build/loader should reject a colliding ID before it reaches this boundary.
++bool reserved_record(const char* id) {
++    if (!id || !project_records::active()) return false;
++    const char* old = project_records::key(true);
++    return same(id, project_records::key(false)) || (old && same(id, old));
++}
++
+@@ -505 +530 @@
+-bool keeps(const opxy::platform::ControlMachine& m) { return m.name && m.save && m.ready() == 1; }
++bool keeps(const opxy::platform::ControlMachine& m) { return m.name && m.save && m.ready() == 1 && !reserved_record(m.name); }
+@@ -561 +586 @@
+-    if (!m.load) return;
++    if (!m.load || reserved_record(m.name)) return;
+@@ -634,0 +660,69 @@
++// Even a dormant controller can resume. Its ID is reserved throughout the build.
++bool record_available() {
++    const char* key = project_records::key(false);
++    const char* old = project_records::key(true);
++    if (!key) return false;
++    for (u32 i = 0; i < sdk_control_machine_count; ++i) {
++        const char* name = sdk_control_machines[i].name;
++        if (name && (same(name, key) || (old && same(name, old)))) return false;
++    }
++    return true;
++}
++
++// Only accept direct, unambiguous keys along the service's path. Use the existing
++// bounded SDK scanner. Reject escaped keys, a second matching member or a broken delimiter.
++bool record_member(const Reader& r, u32 start, u32 stop, const char* key, u32& a, u32& b) {
++    a = b = 0;
++    if (stop <= start + 1 || stop > r.length || project_text[start] != '{' || project_text[stop - 1] != '}') return false;
++    Reader::Member item;
++    u32 pos = r.space(start + 1);
++    if (pos == stop - 1) return true;
++    while (r.next(pos, stop, item)) {
++        if (item.at >= item.to || item.to >= stop) return false;
++        for (u32 j = item.key + 1; j + 1 < item.key_end; ++j)
++            if (project_text[j] == 92) return false;
++        if (r.is(item.key, item.key_end, key)) {
++            if (b) return false;
++            a = item.at;
++            b = item.to;
++        }
++        const u32 sep = r.space(item.to);
++        if (sep == stop - 1) return true;
++        if (sep >= stop - 1 || project_text[sep] != ',' || pos >= stop - 1) return false;
++    }
++    return false;
++}
++
++bool record_path(const Reader& r, bool found, bool machines) {
++    u32 a, b, c, d;
++    const u32 root = r.space(0), stop = r.end(root);
++    if (r.space(stop) != r.length || !record_member(r, root, stop, "sections", a, b) ||
++        !record_member(r, a, b, "open-xy.control", c, d)) return false;
++    if (!found) return d == 0;
++    return record_member(r, c, d, "machines", a, b) && (b != 0) == machines;
++}
++
++template<class Copy>
++void read_record(const Reader& r, bool machines, u32 start, u32 end, Copy copy_for) {
++    if (!record_available()) return;
++    if (!machines) {
++        project_records::enter(nullptr, 0, false, 0);
++        return;
++    }
++    if (project_text[start] != '{' || project_text[end - 1] != '}') return;
++    const char* key = project_records::key(false);
++    const char* old = project_records::key(true);
++    u32 a, b, c = 0, d = 0;
++    if (!record_member(r, start, end, key, a, b) || (old && !record_member(r, start, end, old, c, d))) return;
++    if (b && d) return;
++    const bool previous = d != 0;
++    if (!b && !d) {
++        project_records::enter(nullptr, 0, false, 0);
++        return;
++    }
++    const u32 capacity = project_records::capacity();
++    if (capacity > sizeof kept) return;
++    const u32 count = r.base64(previous ? c : a, previous ? d : b, capacity);
++    if (count) project_records::enter(kept, count, previous, copy_for(previous ? old : key));
++}
++
+@@ -637,0 +732 @@
++    project_records::leave();
+@@ -645 +740 @@
+-    bool found = false;
++    bool found = false, absent = false;
+@@ -652 +747 @@
+-        found = r.length && kept_section(r, path, at, to);
++        found = r.length && kept_section(r, path, at, to, absent);
+@@ -655 +750 @@
+-    u32 machines_at, machines_to, aux_at, aux_to;
++    u32 machines_at = 0, machines_to = 0, aux_at, aux_to;
+@@ -677,0 +773,2 @@
++    if (project_records::key(false) && (found || absent) && record_path(Reader{length}, found, machines))
++        read_record(r, machines, machines_at, machines_to, copy_for);
+@@ -681 +778,2 @@
+-            if (!running(project_text + m.key + 1, m.key_end - m.key - 2)) {
++            if ((!project_records::active() || !r.is(m.key, m.key_end, project_records::active())) &&
++                !running(project_text + m.key + 1, m.key_end - m.key - 2)) {
+@@ -709,0 +808 @@
++    project_records::copied(key);
+@@ -725,0 +825,2 @@
++    project_records::leave();
++    if (record_available()) project_records::enter(nullptr, 0, false, 0);
+@@ -826,0 +928,2 @@
++        const char* record = project_records::active();
++        if (record && (!last || before(last, record)) && (!id || before(record, id))) id = record;
+@@ -832,2 +935,7 @@
+-        const u32 count = h ? 0 : m->save(kept);
+-        if (!h && (!count || count > m->saved_bytes)) continue;
++        u32 count = 0;
++        if (id == record) {
++            if (!project_records::save(kept, sizeof kept, count) || !count || count > sizeof kept) continue;
++        } else if (!h) {
++            count = m->save(kept);
++            if (!count || count > m->saved_bytes) continue;
++        }
