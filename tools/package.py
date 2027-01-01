@@ -23,10 +23,10 @@ def generate(target):
         checkout(morph,"erhenius/OP-XY-MORPH",MORPH_PIN)
         check(git(sdk,"rev-list","--count","HEAD")=="1","Expected only the pinned SDK tree")
         check(git(morph,"rev-parse","HEAD:sdk2")==MORPH_TREE,"Controller source changed")
-        kit=base/"Liminal-Operator-RC4b"
+        kit=base/"Liminal-Operator-0.9.7-dev"
         kit.mkdir()
         git(sdk,"bundle","create",str(kit/"open-xy.bundle"),"HEAD")
-        for p in ("build.py","README.md","LICENSE","VALIDATION.md","TOOLS.md"):
+        for p in ("build.py","README.md","LICENSE","VALIDATION.md","TOOLS.md","OPEN-XY-LICENSE","CATALOG.md"):
             shutil.copyfile(ROOT/p,kit/p)
         shutil.copytree(morph/"sdk2",kit/"sdk2")
         shutil.copytree(morph/"LICENSES",kit/"LICENSES")
