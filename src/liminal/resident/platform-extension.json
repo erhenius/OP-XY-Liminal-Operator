@@ -4,7 +4,7 @@
   "profile": "opxy-1.2.1",
   "sdk": {
     "version": "2.0.0",
-    "commit": "c7c1f64c4cfa2803d5a7877c591c8a400192d60b"
+    "commit": "e0a8538f386a5bcb6ecff92a0722e5bdf773e329"
   },
   "status": "prototype",
   "headers": "include",
@@ -12,7 +12,7 @@
   "patches": [{
     "file": "adapter.diff",
     "baseline": {
-      "sdk/platform/opxy-1.2.1/extension/ExtensionStock.cpp": "3ff011852809009f3d023d799fe4e6ee56d4d74c1edfdd82c7822f65a019d923"
+      "sdk/platform/opxy-1.2.1/extension/ExtensionStock.cpp": "c39ede0fca39554e4b233d8eb5eef638167a55d7a4aaf081e9382503086df77a"
     }
   }]
 }
