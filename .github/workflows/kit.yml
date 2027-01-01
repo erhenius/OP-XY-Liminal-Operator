@@ -1,7 +1,7 @@
 name: Source kit
 on:
   push:
-    branches: [main, 'release/rc4b', 'sdk/0.9.7']
+    branches: ['migration/open-xy-0.9.7']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Verify the source kit from a fresh extraction
-        run: python -IB tools/package.py Liminal-Operator-RC4b.zip
+        run: python -IB tools/package.py Liminal-Operator-0.9.7-dev.zip
       - name: Check host combinations without firmware
         env:
           ASAN_OPTIONS: detect_leaks=0
@@ -29,7 +29,7 @@ jobs:
           python -IBu src/liminal/target/test.py --sdk "$RUNNER_TEMP/sdk"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          path: Liminal-Operator-RC4b.zip
+          path: Liminal-Operator-0.9.7-dev.zip
           archive: false
           if-no-files-found: error
           retention-days: 7
