@@ -1,11 +1,10 @@
-"""Private, source-only rebase of the six RC3 controller services on pinned staging.
+"""Apply the reviewed controller services to the pinned 0.9.7 SDK.
 
 Runs in a disposable tree and a fresh interpreter. Never mix two versions of tooling
 in sys.modules or add optional services to a collection that did not select Morph.
 """
 import hashlib
 from pathlib import Path
-import re
 import subprocess as sp
 import sys
 
@@ -41,66 +40,15 @@ FILES.update(PLATFORM+path for path in (
 
 
 def overlay(sdk,root,pin):
-    from stage import once
     check_sources()
     require(not root.exists(),'Expected a new SDK sandbox')
     sp.run(['git','clone','-q','--no-local','--no-hardlinks','--no-checkout',sdk,root],check=True)
     sp.run(['git','checkout','-q','--detach',pin],cwd=root,check=True)
-    chunks={}
-    for section in (BASE/'rc3-sdk.patch').read_text().split('diff --git ')[1:]:
-        name=section.split()[0][2:]
-        if name not in FILES:
-            continue
-        hunks=re.split(r'(?m)(?=^@@ -)',section)
-        if name==COMPANION:
-            # Only the incoming controller project identity. No Bar Controls,
-            # custom file reader or additional storage provider.
-            require('@@ -45,7 ' in hunks[1] and '@@ -2420,6 ' in hunks[-1],'Project loader drift')
-            declaration=re.sub(r'\+#ifdef OPXY_LIMINAL_BARS\n.*?\+#endif\n','',hunks[1],flags=re.S)
-            hunks=[hunks[0],declaration.replace(' +45,15 ',' +45,10 '),hunks[-1].replace(' +2487,8 ',' +2423,8 ')]
-        if name==TRACK:
-            # Staging now has a different return-on-instrument path. Both old
-            # hunks only renamed the page constant. Retain the new branches.
-            hunks=[h for h in hunks if not h.startswith(('@@ -1323,','@@ -1612,'))]
-        if name=='tooling/native/units.py':
-            hunks=hunks[:2]
-        if name=='tooling/platform_files.py':
-            hunks=[h for h in hunks if '+    \'bar\':' not in h]
-        if name==PLATFORM+'runtime/Stock.hpp':
-            hunks=hunks[:2]  # no bundled board declarations
-        chunks[name]='diff --git '+''.join(hunks)
-    require(set(chunks)==FILES,'Missing RC3 controller input')
-    sp.run(['git','apply','-'],cwd=root,input=''.join(chunks.values()),text=True,check=True)
-    path=root/TRACK
-    data=path.read_text()
-    require(data.count('kInstrumentPageWord')==2,'Unexpected instrument-page rebase')
-    path.write_text(data.replace('kInstrumentPageWord','kInstrumentPage'))
-    path=root/'tooling/native/units.py'
-    path.write_text(path.read_text().replace(
-        "    if 'liminal_bars' in active_services(profile, service_users(machines)):\n"
-        "        defines += ('-DOPXY_LIMINAL_BARS=1',)\n",''))
-    path=root/'tooling/definitions.py'
-    path.write_text(path.read_text().replace('(371, 4, 64, 8, 48)','(282, 4, 64, 8, 32)').replace("        if name == 'texts' and kind == 'controller' and compact_canvas(display):\n            high = 48\n",''))
-    path=root/PLATFORM/'display/ExtendedDrawing.hpp'
-    path.write_text(path.read_text().replace('Frame::node_count == 371 && Frame::text_count == 48',
-                                              'Frame::node_count == 282 && Frame::text_count == 32'))
-    # Read-only foreground identity. Asking for an activation token here
-    # would consume a track change before the renderer could see it.
-    path=root/PLATFORM/'display/screen_order.cpp.in'
-    data=path.read_text()
-    data=once(data,'opxy::u32 instrumentSource;', '''opxy::u32 instrumentSource;
-opxy::u32 visibleInstrumentTrack;''')
-    data=once(data,'    if (offer.selected) offer.selected(','''    visibleInstrumentTrack = instrumentSource && offer.track ? offer.track.value().number() : 0;
-    if (offer.selected) offer.selected(''')
-    path.write_text(data+'''
-#ifdef OPXY_INSTRUMENT_SCREEN
-namespace liminal {
-opxy::u32 visibleControllerTrack(opxy::u32 page) {
-    return activation.page == page ? visibleInstrumentTrack : 0;
-}
-}
-#endif
-''')
+    patch=(HERE/'controller-097.patch').read_bytes()
+    names=[line.split()[2][2:].decode() for line in patch.splitlines() if line.startswith(b'diff --git ')]
+    require(len(names)==len(FILES) and set(names)==FILES,'Unexpected controller patch paths')
+    for args in (['--check'],[]):
+        sp.run(['git','apply',*args,'-'],cwd=root,input=patch,check=True)
     # The generated controller code really is compiled from this source, not a local SDK cache.
     return hashes(root)
 
