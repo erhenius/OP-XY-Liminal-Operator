@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.zip binary
+*.bundle binary
+*.diff -text
+*.patch -text

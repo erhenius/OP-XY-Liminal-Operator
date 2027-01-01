@@ -1,0 +1,12 @@
+*.ldr
+*.tfw
+*.bin
+*.elf
+*.o
+*.oxy
+*.xy
+*.zip
+*.bundle
+sdk2/
+__pycache__/
+local/
